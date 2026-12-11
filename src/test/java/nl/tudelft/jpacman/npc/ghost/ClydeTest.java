@@ -78,12 +78,12 @@ class ClydeTest {
     /**
      * One step beyond the boundary: the player is just too far away.
      */
-    private static final int ONE_STEP_PAST_SHYNESS = 9;
+    private static final int ONE_STEP_PAST_SHYNESS = SHYNESS_STEPS + 1;
 
     /**
      * Comfortably beyond the boundary.
      */
-    private static final int FAR_AWAY_STEPS = 12;
+    private static final int FAR_AWAY_STEPS = SHYNESS_STEPS + 4;
 
     /**
      * The number of columns between Clyde and the wall that separates him from
