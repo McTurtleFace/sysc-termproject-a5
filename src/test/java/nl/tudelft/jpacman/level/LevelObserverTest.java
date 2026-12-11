@@ -302,4 +302,28 @@ class LevelObserverTest {
         assertEquals(true, nextMoveCalled.get());
         assertEquals(initialGhostSquare, ghost.getSquare());
     }
+
+    /**
+     * Block P1/E0/A1/S0 the level is only won once
+     */
+    @Test
+    void levelWonNotifiedOnlyOnceAfterWinning() {
+        Level level = makeLevel("#P.#");
+        Player player = registerPlayer(level);
+        Level.LevelObserver observer = mock(Level.LevelObserver.class);
+        level.addObserver(observer);
+
+        level.start();
+
+        level.move(player, Direction.EAST);
+        assertEquals(0, level.remainingPellets());
+        verify(observer, times(1)).levelWon();
+
+        // Subsequent move (even into a wall, such as WEST back into '#')
+        level.move(player, Direction.WEST);
+
+        // Expect levelWon() to still have been called only once overall
+        verify(observer, times(1)).levelWon();
+        verify(observer, never()).levelLost();
+    }
 }
