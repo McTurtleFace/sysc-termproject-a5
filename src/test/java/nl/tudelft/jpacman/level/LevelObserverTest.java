@@ -10,11 +10,16 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyZeroInteractions;
 
 import java.util.Arrays;
+import java.util.Map;
+import java.util.Optional;
+import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.TimeUnit;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import nl.tudelft.jpacman.board.Board;
+import nl.tudelft.jpacman.board.Square;
 import nl.tudelft.jpacman.board.BoardFactory;
 import nl.tudelft.jpacman.board.Direction;
 import nl.tudelft.jpacman.npc.Ghost;
@@ -227,5 +232,74 @@ class LevelObserverTest {
         assertEquals(board.squareAt(1, 0), player.getSquare());
         assertEquals(1, level.remainingPellets());
         verifyZeroInteractions(observer);
+    }
+
+    /** Block N3: the level is started twice in a row so it doesn't process the second start. '**/
+    @Test
+    void startReturnsEarlyWhenInProgress() {
+        Level level = makeLevel("#P.#");
+        level.start();
+        assertEquals(true, level.isInProgress());
+
+        level.addObserver(observer);
+
+        level.start();
+        assertEquals(true, level.isInProgress());
+        verifyZeroInteractions(observer);
+    }
+
+    /** Block O0: observer is removed. **/
+    @Test
+    void removeObserverRemovesTheObserver() {
+        Level level = makeLevel("#P.#");
+        level.addObserver(observer);
+        level.removeObserver(observer);
+
+        level.start();
+
+        verifyZeroInteractions(observer);
+    }
+
+    /** Block G0: the ghost does not move. **/
+
+    @Test
+    void whenNextMoveIsNullGhostDoesNotMove() {
+        AtomicBoolean nextMoveCalled = new AtomicBoolean(false); // needs to be atomic to be used in ghost method
+
+        Ghost ghost = new Ghost(new java.util.HashMap<>(), 100, 1) { // ghost that moves null
+            @Override
+            public Direction nextMove() {
+                nextMoveCalled.set(true);
+                return null;
+            }
+
+            @Override
+            public Optional<Direction> nextAiMove() {
+                return Optional.empty();
+            }
+        };
+
+        GhostFactory customGhosts = new GhostFactory(sprites) { // creates the null ghost in place of blinky
+            @Override
+            public Ghost createBlinky() {
+                return ghost;
+            }
+        };
+
+        LevelFactory levels = new LevelFactory(sprites, customGhosts, new DefaultPointCalculator()); // test specific version of makeLevel
+        MapParser parser = new MapParser(levels, new BoardFactory(sprites));
+        Level level = parser.parseMap(Arrays.asList("#P .G#"));
+        registerPlayer(level);
+        Square initialGhostSquare = ghost.getSquare();
+
+        level.start();
+
+        long deadline = System.nanoTime() + TimeUnit.MILLISECONDS.toNanos(500);
+        while (!nextMoveCalled.get() && System.nanoTime() < deadline) {
+            Thread.onSpinWait();
+        } // ghosts take time to do their thing on a seperate process so the test needs to wait
+
+        assertEquals(true, nextMoveCalled.get());
+        assertEquals(initialGhostSquare, ghost.getSquare());
     }
 }
