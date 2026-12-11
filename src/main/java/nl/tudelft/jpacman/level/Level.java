@@ -79,6 +79,11 @@ public class Level {
     private final Set<LevelObserver> observers;
 
     /**
+     * True if level observer has been notified to a win.
+     */
+    private boolean levelWonNotified = false;
+
+    /**
      * Creates a new level for the board.
      *
      * @param board
@@ -269,8 +274,11 @@ public class Level {
             }
         }
         if (remainingPellets() == 0) {
-            for (LevelObserver observer : observers) {
-                observer.levelWon();
+            if (!levelWonNotified) {
+                for (LevelObserver observer : observers) {
+                    observer.levelWon();
+                }
+                levelWonNotified = true;
             }
         }
     }
