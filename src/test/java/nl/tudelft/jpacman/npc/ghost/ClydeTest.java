@@ -162,7 +162,7 @@ class ClydeTest {
 
     /** Block D1, on-point of the boundary: the player is 8 steps away, so Clyde moves away. */
     @Test
-    void clydeMovesAwayFromPlayerWhenEightStepsAway() {
+    void clydeMovesAwayFromPlayerWhenTenStepsAway() {
         Board board = corridorBoard();
         Clyde clyde = placeClyde(board);
         placePlayerStepsAway(board, SHYNESS_STEPS);
@@ -175,7 +175,7 @@ class ClydeTest {
      * towards him.
      */
     @Test
-    void clydeMovesTowardsPlayerWhenNineStepsAway() {
+    void clydeMovesTowardsPlayerWhenElevenStepsAway() {
         Board board = corridorBoard();
         Clyde clyde = placeClyde(board);
         placePlayerStepsAway(board, ONE_STEP_PAST_SHYNESS);
