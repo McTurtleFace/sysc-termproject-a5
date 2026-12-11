@@ -73,7 +73,7 @@ class ClydeTest {
      * The number of steps at which Clyde stops being shy - the boundary of the
      * rule, the value of {@code Clyde.SHYNESS}.
      */
-    private static final int SHYNESS_STEPS = 8;
+    private static final int SHYNESS_STEPS = 10;
 
     /**
      * One step beyond the boundary: the player is just too far away.
